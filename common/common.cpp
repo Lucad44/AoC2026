@@ -4,6 +4,28 @@
 #include <sstream>
 #include <stdexcept>
 
+Vec2::Vec2(int x, int y) : x(x), y(y) {}
+
+int Vec2::getX() const {
+    return x;
+}
+
+int Vec2::getY() const {
+    return y;
+}
+
+Vec2 Vec2::operator+(const Vec2& other) const {
+    return Vec2(this->x + other.x, this->y + other.y);
+}
+
+Vec2 Vec2::operator-(const Vec2& other) const {
+    return Vec2(this->x - other.x, this->y - other.y);
+}
+
+Vec2 Vec2::rotate90() const {
+    return Vec2(-y, x);
+}
+
 std::string readFile(const std::string& path) {
     std::ifstream in(path);
     if (!in) throw std::runtime_error("cannot open " + path);
@@ -34,6 +56,15 @@ std::vector<int> intReadLines(const std::string& path) {
         lines.push_back(std::stoi(line));
     }
     return lines;
+}
+
+std::vector<std::vector<char>> readGrid(const std::string& path) {
+    std::vector<std::vector<char>> grid;
+    for (const auto& line : readLines(path)) {
+        if (line.empty()) continue;
+        grid.emplace_back(line.begin(), line.end());
+    }
+    return grid;
 }
 
 std::vector<std::string> split(const std::string& s, char delim) {

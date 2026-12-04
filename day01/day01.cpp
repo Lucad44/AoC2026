@@ -1,12 +1,14 @@
 #include "day01.hpp"
-#include <unordered_map>
 
 namespace day01 {
 
-std::string part1(const std::string& inputPath) {
-    auto lines = intReadLines(inputPath);
+Input parse(const std::string& inputPath) {
+    return intReadLines(inputPath);
+}
+
+std::string part1(const Input& input) {
     std::unordered_map<int, int> counter_map;
-    for (int x : lines) {
+    for (int x : input) {
         counter_map[x]++;
     }
     std::vector<std::pair<int, int>> counter(counter_map.begin(), counter_map.end());
@@ -17,10 +19,9 @@ std::string part1(const std::string& inputPath) {
     return std::to_string(p);
 }
 
-std::string part2(const std::string& inputPath) {
-    auto lines = intReadLines(inputPath);
+std::string part2(const Input& input) {
     std::unordered_map<int, int> counter_map;
-    for (int x : lines) {
+    for (int x : input) {
         counter_map[x]++;
     }
     std::vector<std::pair<int, int>> counter(counter_map.begin(), counter_map.end());

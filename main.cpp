@@ -22,35 +22,18 @@
 #define AOC_ROOT "."
 #endif
 
-using Part = std::string (*)(const std::string&);
+using Clock = std::chrono::steady_clock;
 
-struct Day {
-    int number;
-    Part part1;
-    Part part2;
-};
+static double msSince(Clock::time_point start) {
+    return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+}
 
-static const Day DAYS[] = {
-    {1, day01::part1, day01::part2},
-    {2, day02::part1, day02::part2},
-    {3, day03::part1, day03::part2},
-    {4, day04::part1, day04::part2},
-    {5, day05::part1, day05::part2},
-    {6, day06::part1, day06::part2},
-    {7, day07::part1, day07::part2},
-    {8, day08::part1, day08::part2},
-    {9, day09::part1, day09::part2},
-    {10, day10::part1, day10::part2},
-    {11, day11::part1, day11::part2},
-    {12, day12::part1, day12::part2},
-};
-
-static void runPart(int n, Part part, const std::string& path) {
+template <typename Input>
+static void runPart(int n, std::string (*part)(const Input&), const Input& input) {
     try {
-        auto start = std::chrono::steady_clock::now();
-        std::string result = part(path);
-        auto ms = std::chrono::duration<double, std::milli>(
-                      std::chrono::steady_clock::now() - start).count();
+        auto start = Clock::now();
+        std::string result = part(input);
+        double ms = msSince(start);
         if (result.empty())
             std::printf("  Part %d: -\n", n);
         else
@@ -59,6 +42,48 @@ static void runPart(int n, Part part, const std::string& path) {
         std::printf("  Part %d: error: %s\n", n, e.what());
     }
 }
+
+// Parses the input once, then hands the result to both parts.
+// Templated so every day can pick its own Input type.
+template <typename Input,
+          Input (*Parse)(const std::string&),
+          std::string (*Part1)(const Input&),
+          std::string (*Part2)(const Input&)>
+static void solve(const std::string& path) {
+    Input input;
+    try {
+        auto start = Clock::now();
+        input = Parse(path);
+        std::printf("  Parse:  %-20s [%8.2f ms]\n", "", msSince(start));
+    } catch (const std::exception& e) {
+        std::printf("  Parse:  error: %s\n", e.what());
+        return;
+    }
+    runPart(1, Part1, input);
+    runPart(2, Part2, input);
+}
+
+#define DAY(n, ns) {n, solve<ns::Input, ns::parse, ns::part1, ns::part2>}
+
+struct Day {
+    int number;
+    void (*solve)(const std::string& path);
+};
+
+static const Day DAYS[] = {
+    DAY(1, day01),
+    DAY(2, day02),
+    DAY(3, day03),
+    DAY(4, day04),
+    DAY(5, day05),
+    DAY(6, day06),
+    DAY(7, day07),
+    DAY(8, day08),
+    DAY(9, day09),
+    DAY(10, day10),
+    DAY(11, day11),
+    DAY(12, day12),
+};
 
 static void run(const Day& day, const std::string& inputFile) {
     char dir[8];
@@ -70,8 +95,7 @@ static void run(const Day& day, const std::string& inputFile) {
         return;
     }
     std::printf("Day %2d\n", day.number);
-    runPart(1, day.part1, path);
-    runPart(2, day.part2, path);
+    day.solve(path);
 }
 
 // Usage: ./aoc              run every day

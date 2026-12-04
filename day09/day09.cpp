@@ -2,14 +2,16 @@
 
 namespace day09 {
 
-std::string part1(const std::string& inputPath) {
-    auto lines = readLines(inputPath);
+Input parse(const std::string& inputPath) {
+    return readFile(inputPath);
+}
+
+std::string part1(const Input& input) {
 
     return {};
 }
 
-std::string part2(const std::string& inputPath) {
-    auto lines = readLines(inputPath);
+std::string part2(const Input& input) {
 
     return {};
 }
