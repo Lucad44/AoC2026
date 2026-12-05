@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": { "PATH": "C:/msys64/ucrt64/bin;C:/msys64/usr/bin;${env:PATH}" }
+  },
+  "tasks": [
+    {
+      "label": "make",
+      "type": "shell",
+      "command": "make -j8",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "make debug",
+      "type": "shell",
+      "command": "make -j8 clean; make -j8 CXXFLAGS='-std=c++23 -O0 -g -Wall -Wextra'",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "run",
+      "type": "shell",
+      "command": "make run DAY=${input:day}",
+      "problemMatcher": ["$gcc"]
+    }
+  ],
+  "inputs": [
+    { "id": "day", "type": "promptString", "description": "Day to run (empty = all)", "default": "" }
+  ]
+}
